@@ -1,0 +1,36 @@
+/* Structure only: grid, tracks, and spacing. Visuals live in theme.css. */
+
+.three-column-layout {
+  min-height: 100vh;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.three-column-layout__header,
+.three-column-layout__footer {
+  padding: 0.75rem 1rem;
+}
+
+.three-column-layout__middle {
+  display: grid;
+  grid-template-columns: 1fr 4fr 1fr;
+  align-items: stretch;
+  min-height: 0;
+}
+
+.three-column-layout__menu,
+.three-column-layout__main,
+.three-column-layout__status {
+  padding: 1rem;
+  min-width: 0;
+  margin: -1px;
+}
+
+.three-column-layout__region-label {
+  margin-bottom: 0.5rem;
+}
+
+.three-column-layout__main .panel {
+  margin-top: 1rem;
+}

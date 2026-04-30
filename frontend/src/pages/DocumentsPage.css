@@ -1,0 +1,7 @@
+/* Page-specific layout only; tokens in theme.css */
+
+.documents-page__title {
+  margin: 0 0 0.5rem;
+  font-size: var(--font-size-page-title);
+  line-height: var(--font-line-height-tight);
+}

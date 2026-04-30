@@ -1,0 +1,185 @@
+# City Engineering Assistant — project context
+
+## Purpose
+
+This repository is a **research assistant** for a city engineering team. It helps staff explore **planned, current, and past infrastructure improvement projects** through an AI harness (tools, retrieval, and orchestration) backed by structured data.
+
+## Architecture decisions (agreed)
+
+- **Monorepo**: `frontend/` (React) and `backend/` (Python) in one repository.
+- **Runtime**: **Docker Compose** with **three services** — `api` (Python), `db` (PostgreSQL), `web` (static UI behind nginx). Separate containers; not a single “all-in-one” image.
+- **Backend language**: **Python** for the AI harness, tools, and API. The frontend remains TypeScript/React.
+- **Frontend**: **Vite + React + TypeScript**. In development, the Vite dev server **proxies `/api`** to the API. In the `web` container, **nginx** serves the built assets and **proxies `/api`** to the `api` service so the browser uses same-origin requests.
+- **Database**: **PostgreSQL** for application and project data. **Alembic** is included for schema migrations (`backend/alembic/`).
+- **Configuration**: Use **`.env`** locally (copy from **`.env.example`**). Do not commit secrets.
+
+## Conventions for agents and contributors
+
+- Prefer **focused changes**; avoid unrelated refactors.
+- Match existing patterns in `frontend/` and `backend/` for naming, imports, and structure.
+- API routes intended for the SPA should remain compatible with the **`/api` proxy** (nginx strips the `/api` prefix when forwarding to the API).
+- When adding AI tools or data integrations, keep harness logic in **`backend/app/`**; one-off maintenance scripts belong in **`backend/scripts/`**.
+- Keep HTTP route definitions in **`backend/app/api/`**; routes should define endpoints, validate requests, call services in **`backend/app/core/`**, and validate/return responses.
+- Use **`backend/app/core/orchestration/`** for multi-step client workflows: services delegate orchestration tasks there to gather context/data, coordinate one or more LLM calls from **`backend/app/core/llm/`**, and return typed results back up to API routes.
+- Keep runtime data model objects in **`backend/app/data/models/`**.
+- Keep data-source integration logic in **`backend/app/data/sources/`** (e.g. PostgreSQL, vector stores, image/document storage, and other source connectors).
+- For chat-like actions, follow the straight-through flow **API route → core service → orchestration object → LLM connection → orchestration → service → API response**. Keep request/response models typed and validated at API boundaries.
+
+---
+
+## Frontend — scope
+
+These rules apply when working under **`frontend/`** (Vite + React + TypeScript). Backend harness conventions will be defined separately.
+
+### General standards
+
+- Always prefer clear and maintainable code over clever code.
+- Use TypeScript strictly. Avoid `any` unless there is no practical alternative.
+- Preserve existing architecture and conventions unless there is a strong reason to improve them.
+- Keep changes focused on the requested task. Do not refactor unrelated areas.
+- When making a code change, also update any directly affected types, tests, styles, and documentation.
+- Favor small composable components and reusable utilities over large monolithic files.
+- Prefer explicit naming over abbreviations.
+
+### Project structure
+
+- Place reusable UI components in **`frontend/src/components/`** (e.g. **`ThreeColumnPageLayout`**, **`OneColumnPageLayout`**).
+- Place route-specific code close to the route when practical (e.g. **`frontend/src/pages/`** or a route module).
+- Place shared hooks in **`frontend/src/hooks/`**.
+- Place API and backend communication logic in **`frontend/src/services/`** and/or **`frontend/src/api/`** (e.g. HTTP client and request helpers in **`api/`**, higher-level app calls in **`services/`**—keep the split consistent once you establish it).
+- Place shared types in **`frontend/src/types/`** when they are reused across multiple features.
+- Place static navigation or config data (e.g. menu trees) in **`frontend/src/data/`** when it is not fetched from the API.
+- Avoid circular dependencies.
+- Do not create new files unless they improve clarity or reuse.
+
+### React
+
+- Use functional components only.
+- Use hooks correctly and follow the Rules of Hooks.
+- Keep components focused on presentation or orchestration, not both, when avoidable.
+- Derive state when possible instead of duplicating it.
+- Do not store values in state that can be computed from props or existing state.
+- Lift state only when multiple components truly need to share it.
+- Prefer controlled components for forms unless there is a clear reason not to.
+- Use memoization only when it has a clear benefit or prevents unstable props and effects.
+- Avoid unnecessary `useEffect` usage. First ask whether the logic can be handled during render, event handling, or via derived values.
+- Effects should synchronize with external systems, not perform normal data transformations.
+- Always clean up subscriptions, timers, and event listeners.
+
+### TypeScript
+
+- Prefer explicit types for public APIs, component props, function inputs, and return values when helpful for clarity.
+- Use `interface` for object shapes that may be extended; use `type` for unions, mapped types, and utility types.
+- Model domain concepts with narrow types when possible.
+- Use discriminated unions for variant state.
+- Avoid type assertions unless necessary. Prefer proper narrowing.
+- Never use `any` by default. Prefer `unknown` if a type is truly unknown, then narrow it safely.
+- Keep generic types readable and only introduce them when they add real value.
+
+### Vite
+
+- Use Vite conventions and keep configuration minimal.
+- Do not add new plugins unless necessary for the task.
+- Ensure imports and environment usage are compatible with Vite.
+- Access environment variables via `import.meta.env`.
+- Only expose client-safe environment variables with the **`VITE_`** prefix.
+
+### Component design
+
+- Keep components small and single-purpose.
+- Extract repeated JSX into reusable components when duplication appears more than once or twice.
+- Keep prop APIs minimal and intuitive.
+- Avoid prop drilling when composition, context, or a local state boundary would be cleaner.
+- Prefer composition over inheritance.
+- Keep styling patterns consistent with the existing project.
+
+### State management
+
+- Use local component state first.
+- Use context only for truly shared cross-cutting state.
+- Do not introduce a global state library unless the task clearly requires it.
+- Keep async loading, error, and success states explicit.
+- Represent impossible states as impossible in the type system when practical.
+
+### Data fetching
+
+- Keep network logic out of presentational components.
+- Centralize fetch or API client logic in **`frontend/src/services/`** and/or **`frontend/src/api/`**, following the split described in project structure.
+- Handle loading, empty, error, and success states explicitly.
+- Validate response shapes when practical, especially for critical flows.
+- Avoid duplicate requests caused by unstable effects or dependency arrays.
+- If React Query (TanStack Query) or another data layer already exists, follow that pattern rather than inventing a new one.
+
+### Forms and validation
+
+- Prefer predictable controlled form handling.
+- Validate user input close to where it enters the system.
+- Show clear, user-friendly validation messages.
+- Keep form state shape aligned with the submitted payload shape when practical.
+
+### Styling
+
+- **`frontend/src/theme.css`** is the single source for **design tokens** (`--color-*`, `--font-*`, `--radius-*`, etc.), **document defaults** on `:root`, and **visual rules** for shared shells (e.g. three-column layout surfaces). It is imported from **`main.tsx`** before **`index.css`**.
+- Page- and feature-level CSS (e.g. **`index.css`**, **`DashboardPage.css`**, component layout CSS) should use **`var(--…)`** from the theme for colors, typography, radii, and shadows—not new hardcoded hex/rgb or ad-hoc font stacks. Add new tokens to **`theme.css`** when you need a reusable value.
+- **`ThreeColumnPageLayout.css`** and **`OneColumnPageLayout.css`** stay **structure-only** (grid, spacing, sizing); do not add branding there.
+- Follow the styling approach already in the codebase.
+- Do not mix multiple competing styling patterns without a clear reason.
+- Prefer reusable style primitives and consistent spacing.
+- Keep class names and style logic readable.
+- Avoid inline styles unless they are truly dynamic and small in scope.
+
+### Accessibility
+
+- Use semantic HTML first.
+- Ensure buttons, links, and form controls are accessible by keyboard.
+- Add `aria-*` labels only when semantic HTML does not already provide the needed meaning.
+- Preserve focus behavior and visible focus states.
+- Associate labels with inputs.
+- Ensure interactive elements are not `div`s unless absolutely necessary.
+
+### Error handling
+
+- Fail gracefully in the UI.
+- Show actionable error states to users where appropriate.
+- Log useful debugging information in development without polluting production behavior.
+- Do not silently swallow errors.
+- Handle `null`, `undefined`, and empty states defensively.
+
+### Testing mindset
+
+- Write code that is easy to test.
+- Prefer pure functions for business logic where possible.
+- Keep side effects isolated.
+- When adding or changing logic, include or update tests if the project already uses tests.
+- Test behavior, not implementation details.
+
+### Performance
+
+- Avoid premature optimization.
+- Watch for unnecessary re-renders from unstable object, array, and function props.
+- Use lazy loading for large route-level areas when appropriate.
+- Keep bundle impact in mind before adding dependencies.
+- Prefer built-in platform features before adding packages.
+
+### Imports and naming
+
+- Keep imports organized and remove unused imports.
+- Prefer absolute imports if the project is already configured for them; otherwise follow the existing pattern.
+- Use descriptive file names and component names.
+- Component names should be **PascalCase**.
+- Hooks should start with **`use`**.
+- Utility functions should be named for what they do.
+
+### Git and change discipline
+
+- Make the smallest reasonable change that fully solves the request.
+- Do not rewrite large files unless necessary.
+- Preserve existing comments unless they are outdated and directly related to the change.
+- If you find a likely bug outside the requested scope, mention it separately instead of silently changing it.
+
+### When implementing a request (frontend)
+
+1. First understand the existing local pattern and follow it.
+2. Then make the minimal complete change.
+3. After coding, quickly self-review for type safety, edge cases, accessibility, and cleanup.
+4. Explain what changed in a concise way.

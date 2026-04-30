@@ -1,0 +1,48 @@
+/* Layout and non-token utilities. Colors, fonts, and radii come from theme.css via var(). */
+
+body {
+  margin: 0;
+}
+
+.app {
+  max-width: 40rem;
+  margin: 0 auto;
+  padding: 2rem 1.25rem;
+}
+
+.muted {
+  color: var(--color-text-muted);
+}
+
+.panel {
+  margin-top: 1.5rem;
+  padding: 1rem 1.25rem;
+  background-color: var(--color-surface-elevated);
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-md);
+}
+
+.panel pre {
+  margin: 0.5rem 0 0;
+  white-space: pre-wrap;
+  word-break: break-word;
+  font-size: var(--font-size-pre);
+}
+
+.login-actions {
+  margin-top: 1.5rem;
+}
+
+.btn-primary {
+  font: inherit;
+  cursor: pointer;
+  padding: 0.5rem 1.25rem;
+  color: var(--color-btn-primary-fg);
+  background-color: var(--color-btn-primary-bg);
+  border: none;
+  border-radius: var(--radius-sm);
+}
+
+.btn-primary:hover {
+  background-color: var(--color-btn-primary-bg-hover);
+}

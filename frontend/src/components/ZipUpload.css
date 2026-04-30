@@ -1,0 +1,56 @@
+/* Layout only; colors and borders use theme tokens in theme.css */
+
+.zip-upload {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  margin-top: 1.25rem;
+  max-width: 32rem;
+}
+
+.zip-upload__fieldset {
+  margin: 0;
+  padding: 0;
+  border: none;
+}
+
+.zip-upload__legend {
+  padding: 0;
+  margin-bottom: 0.5rem;
+}
+
+.zip-upload__field {
+  display: grid;
+  grid-template-columns: minmax(6rem, 8rem) 1fr;
+  gap: 0.5rem 0.75rem;
+  align-items: center;
+  margin-bottom: 0.75rem;
+}
+
+.zip-upload__field:last-of-type {
+  margin-bottom: 0;
+}
+
+.zip-upload__field--file {
+  grid-template-columns: 1fr;
+}
+
+.zip-upload__field--file .zip-upload__label {
+  margin-bottom: 0.25rem;
+}
+
+.zip-upload__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  align-items: center;
+}
+
+.zip-upload__hint {
+  margin: 0;
+}
+
+.zip-upload__result {
+  white-space: pre-wrap;
+  word-break: break-word;
+}
